@@ -1,0 +1,18 @@
+[
+  {
+    "label": "Inerevo (Personal)",
+    "email": "inerevo@gmail.com",
+    "imap_host": "imap.gmail.com",
+    "imap_port": 993,
+    "app_password": "pega_aqui_tu_contraseña_de_aplicacion_de_16_letras",
+    "enabled": true
+  },
+  {
+    "label": "GHS Villas",
+    "email": "ghsvillas07@gmail.com",
+    "imap_host": "imap.gmail.com",
+    "imap_port": 993,
+    "app_password": "pega_aqui_tu_contraseña_de_aplicacion_de_16_letras",
+    "enabled": true
+  }
+]
