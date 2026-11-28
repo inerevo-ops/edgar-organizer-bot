@@ -15,14 +15,6 @@ services:
         value: gemini-3.8-flash
       - key: ALLOWED_TELEGRAM_USER_ID
         sync: false
-      - key: ODOO_URL
-        value: https://pramar-drinks-sl.odoo.com
-      - key: ODOO_DB
-        value: pramar-drinks-sl
-      - key: ODOO_USER
-        sync: false
-      - key: ODOO_API_KEY
-        sync: false
       - key: GOOGLE_TOKEN_JSON
         sync: false
       - key: GOOGLE_CLIENT_SECRET_JSON

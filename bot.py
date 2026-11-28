@@ -42,7 +42,6 @@ MAIN_MENU_KEYBOARD = ReplyKeyboardMarkup(
 
 from email_monitor import fetch_unread_emails, load_email_accounts
 from memory import MemoryStore
-from odoo_bridge import OdooBridge, build_whatsapp_link
 from organizer_bridge import OrganizerBridge, TZ
 
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
@@ -61,7 +60,6 @@ ALLOWED_USER_ID: Optional[int] = int(ALLOWED_USER_ID_RAW) if ALLOWED_USER_ID_RAW
 
 memory = MemoryStore()
 bridge = OrganizerBridge()
-odoo_bridge = OdooBridge()
 genai_client: Optional[genai.Client] = None
 
 
@@ -151,7 +149,6 @@ Tu rol:
   * Avisos puntuales (ej. "recuérdame sacar la lavadora en 1 hora") → usa `add_reminder` con fecha ISO en hora de Madrid.
   * Compras o deseos → usa `add_shopping_item` (categoría: `dia_a_dia`, `deseo`, `oferta`).
   * Petición de ofertas o recomendaciones de compra → usa `search_deals_and_recommendations`.
-  * Petición sobre un cliente/lead de Odoo o enviar un WhatsApp a un lead (ej. "enviar un WhatsApp a Al Bidaya") → usa `lookup_odoo_lead` para leer TODAS las notas internas y el chatter de Odoo, hazle a Edgar un **resumen claro** de lo que pone en las notas/chatter, redacta el **borrador de WhatsApp** basado en ese contexto y genera el enlace directo con `create_whatsapp_link` para enviarlo en 1 toque.
 
 Contexto actual de Edgar:
 [Notas recientes]
@@ -306,18 +303,6 @@ def build_tools_for_chat(chat_id: int):
         """Recupera las últimas entradas del diario personal de Edgar."""
         return json.dumps(memory.get_recent_journal(chat_id, limit=limit), ensure_ascii=False)
 
-    def lookup_odoo_lead(query: str) -> str:
-        """Busca un lead/oportunidad o contacto en Odoo CRM por nombre (ej. 'Al Bidaya') y devuelve sus notas internas, el chatter completo y el teléfono."""
-        try:
-            res = odoo_bridge.lookup_lead_context(query)
-        except Exception as e:
-            res = {"ok": False, "error": str(e)}
-        return json.dumps(res, ensure_ascii=False)
-
-    def create_whatsapp_link(phone: str, message: str) -> str:
-        """Genera un enlace directo de WhatsApp (wa.me) con el teléfono del lead y el mensaje ya pre-rellenado."""
-        return json.dumps({"ok": True, "url": build_whatsapp_link(phone, message)}, ensure_ascii=False)
-
     return [
         add_task,
         list_active_tasks,
@@ -336,8 +321,6 @@ def build_tools_for_chat(chat_id: int):
         get_habit_streaks,
         save_daily_journal,
         list_journal_entries,
-        lookup_odoo_lead,
-        create_whatsapp_link,
     ]
 
 
