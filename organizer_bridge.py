@@ -19,6 +19,10 @@ from add_tasks import append_tasks_to_board
 
 PROJECT_ALIASES = {
     "inerevo": "Inerevo",
+    "innerevo": "Inerevo",
+    "@innerevo": "Inerevo",
+    "kit-innerevo": "Inerevo",
+    "rrss": "Inerevo",
     "lr": "Inerevo",
     "language revolution": "Inerevo",
     "pramar": "Pramar Drinks",

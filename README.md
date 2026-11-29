@@ -27,3 +27,6 @@ Bot privado de Telegram conectado a tu sistema de organización diaria (`daily_o
    python3 bot.py
    ```
    Envía `/start` a tu bot en Telegram; te dirá tu `User ID` para ponerlo en `ALLOWED_TELEGRAM_USER_ID` y dejarlo 100 % privado.
+
+## Regla de despliegue (Render + Git)
+Siempre que se haga cualquier cambio en el bot, hay que subirlo a Git (`git commit` + `git push origin main`) para que **Render** (`edgar-organizer-bot`) redespliegue automáticamente la última versión, además de reiniciar el proceso local si está corriendo.

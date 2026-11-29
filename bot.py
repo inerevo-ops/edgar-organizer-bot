@@ -32,9 +32,9 @@ from telegram.ext import (
 
 MAIN_MENU_KEYBOARD = ReplyKeyboardMarkup(
     [
-        ["📋 Tareas", "📅 Hoy"],
-        ["🔥 Rachas", "📖 Diario"],
-        ["🛒 Compras", "📬 Emails"],
+        ["📋 Tareas", "🚀 Innerevo", "📅 Hoy"],
+        ["🔥 Rachas", "📖 Diario", "⏰ Avisos"],
+        ["📝 Notas", "🛒 Compras", "📬 Emails"],
     ],
     resize_keyboard=True,
     is_persistent=True,
@@ -139,7 +139,8 @@ Fecha y hora actual en España (Europe/Madrid): {now.strftime('%Y-%m-%d %H:%M (%
 Tu rol:
 - Habla en español natural, cercano, claro y directo (respuestas breves pensadas para leer en móvil).
 - Ayudas a Edgar con TODO:
-  1. Proyectos de trabajo: Inerevo (LR), Pramar Drinks (PD), GHS Villas (GV), Nova Solutions (NS).
+  1. Proyectos de trabajo: Innerevo / Inerevo (`@innerevo`, marca personal de mentoría 1 a 1 premium para personas de negocios, closers y emprendedores — foco en reach y followers — y vertical Language Revolution / LR), Pramar Drinks (PD), GHS Villas (GV), Nova Solutions (NS).
+     - Kit y automatización de contenido: `~/Kit-Innerevo` (La Nave, Wide Studio y `editor-video-ia` con identidad `@innerevo`) y publicación por API en `~/Kit-Innerevo/Agencia/publicar/` (YouTube conectado al canal «Aprende Idiomas con Edgar»; Instagram y TikTok pendientes de API).
   2. Vida personal y rutinas diarias (Personal / PE): tareas de casa (lavadora, limpiar, cocinar), entrenamientos, quedar con gente (ej. Magda), recados, hábitos y reflexiones/"rayadas".
   3. Compras del día a día, lista de deseos (Black Friday, caprichos, equipamiento) y búsqueda de ofertas/recomendaciones reales en internet.
 - Distingue siempre entre:
@@ -438,6 +439,23 @@ async def cmd_tareas(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await update.message.reply_text(text, parse_mode="Markdown", reply_markup=kb)
 
 
+async def cmd_innerevo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not is_authorized(update):
+        return
+    await update.message.chat.send_action("typing")
+    try:
+        tasks_by_proj = await asyncio.to_thread(bridge.list_active_tasks, "Inerevo")
+    except Exception as e:
+        await update.message.reply_text(f"No pude leer las tareas de Innerevo: {e}")
+        return
+    text, kb = _build_tasks_keyboard(tasks_by_proj)
+    status_line = (
+        "🚀 *Innerevo (`@innerevo`)* · Mentoría 1 a 1 · Foco: Reach & Followers\n"
+        "📡 APIs: YouTube ✅ · Instagram ⏳ · TikTok ⏳\n\n"
+    )
+    await update.message.reply_text(status_line + text, parse_mode="Markdown", reply_markup=kb)
+
+
 async def handle_task_checkbox(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     if not query or not query.data or not query.data.startswith("done:"):
@@ -595,9 +613,12 @@ async def cmd_reset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 # ── Mensajes de texto y notas de voz ───────────────────────────────────────
 MENU_ROUTES = {
     "📋 Tareas": cmd_tareas,
+    "🚀 Innerevo": cmd_innerevo,
     "📅 Hoy": cmd_hoy,
     "🔥 Rachas": cmd_rachas,
     "📖 Diario": cmd_diario,
+    "⏰ Avisos": cmd_recordatorios,
+    "📝 Notas": cmd_notas,
     "🛒 Compras": cmd_compras,
     "📬 Emails": cmd_emails,
 }
@@ -739,6 +760,7 @@ async def post_init(app: Application) -> None:
         [
             BotCommand("start", "Abrir menú principal"),
             BotCommand("tareas", "Resumen de tareas pendientes"),
+            BotCommand("innerevo", "Tareas y estado de Innerevo"),
             BotCommand("hoy", "Agenda de hoy en Google Calendar"),
             BotCommand("rachas", "Tus rachas de hábitos"),
             BotCommand("diario", "Tu diario y resúmenes diarios"),
@@ -805,6 +827,7 @@ def main() -> None:
     app.add_handler(CommandHandler("start", cmd_start))
     app.add_handler(CommandHandler("hoy", cmd_hoy))
     app.add_handler(CommandHandler("tareas", cmd_tareas))
+    app.add_handler(CommandHandler("innerevo", cmd_innerevo))
     app.add_handler(CommandHandler("rachas", cmd_rachas))
     app.add_handler(CommandHandler("diario", cmd_diario))
     app.add_handler(CommandHandler("compras", cmd_compras))
